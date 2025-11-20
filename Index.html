@@ -1,0 +1,171 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Owen Game Hub</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root{--accent:#1a73e8;--bg:#121212;--card:#1e1e1e;--text:#fff}
+    body{font-family:Arial,Helvetica,sans-serif;margin:0;background:var(--bg);color:var(--text)}
+    header{background:linear-gradient(90deg,var(--accent),#0f5dc8);padding:28px;text-align:center}
+    nav a{color:#fff;margin:0 10px;text-decoration:none;font-weight:700}
+    .container{max-width:1000px;margin:20px auto;padding:0 16px}
+    .search-bar{margin:18px 0;text-align:center}
+    .search-bar input{width:90%;max-width:720px;padding:10px;border-radius:8px;border:none}
+    .game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+    .game-card{background:var(--card);padding:14px;border-radius:10px;text-align:center}
+    .game-card img{width:100%;border-radius:8px;height:140px;object-fit:cover}
+    .download-btn{display:inline-block;margin-top:10px;padding:8px 12px;background:var(--accent);color:#fff;border-radius:8px;text-decoration:none}
+    footer{color:#bbb;text-align:center;padding:30px 10px}
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.svg" alt="Owen Logo" style="width:84px;height:84px;border-radius:12px;display:block;margin:0 auto 8px">
+    <h1 style="margin:0;color:#fff">Owen Game Hub</h1>
+    <p style="margin:6px 0 0;color:rgba(255,255,255,0.9)">Safe, simple and fun game downloads</p>
+    <nav style="margin-top:12px">
+      <a href="#action">Action</a>
+      <a href="#puzzle">Puzzle</a>
+      <a href="#racing">Racing</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="search-bar">
+      <input id="searchInput" placeholder="Search games..." onkeyup="searchGames()" />
+    </div>
+
+    <h2 id="action">Action Games</h2>
+    <div class="game-grid">
+      <div class="game-card">
+        <img src="images/space-runner.jpg" alt="Space Runner">
+        <h3>Space Runner</h3>
+        <p>Endless asteroid-dodging action.</p>
+        <a class="download-btn" href="game-space-runner.html">Open</a>
+      </div>
+
+      <div class="game-card">
+        <img src="images/jungle-adventure.jpg" alt="Jungle Adventure">
+        <h3>Jungle Adventure</h3>
+        <p>Run, jump and escape jungle traps.</p>
+        <a class="download-btn" href="#" onclick="openGame('Jungle Adventure','Collect coins and avoid traps.');return false">Info</a>
+      </div>
+    </div>
+
+    <h2 id="puzzle">Puzzle Games</h2>
+    <div class="game-grid">
+      <div class="game-card">
+        <img src="images/puzzle-blocks.jpg" alt="Puzzle Blocks">
+        <h3>Puzzle Blocks</h3>
+        <p>Slide and match blocks to win.</p>
+        <a class="download-btn" href="game-puzzle-blocks.html">Open</a>
+      </div>
+
+      <div class="game-card">
+        <img src="images/brain-master.jpg" alt="Brain Master">
+        <h3>Brain Master</h3>
+        <p>Challenge your brain with smart levels.</p>
+        <a class="download-btn" href="#" onclick="openGame('Brain Master','A set of brain-teasing puzzles.');return false">Info</a>
+      </div>
+    </div>
+
+    <h2 id="racing">Racing Games</h2>
+    <div class="game-grid">
+      <div class="game-card">
+        <img src="images/racing-dash.jpg" alt="Racing Dash">
+        <h3>Racing Dash</h3>
+        <p>Fast-paced street racing action.</p>
+        <a class="download-btn" href="game-racing-dash.html">Open</a>
+      </div>
+
+      <div class="game-card">
+        <img src="images/street-turbo.jpg" alt="Street Turbo">
+        <h3>Street Turbo</h3>
+        <p>Race with upgradeable cars.</p>
+        <a class="download-btn" href="#" onclick="openGame('Street Turbo','Upgrade cars and race.');return false">Info</a>
+      </div>
+    </div>
+
+    <!-- Mini-game embed -->
+    <h2 style="margin-top:34px;text-align:center">Mini Game — Bounce Ball</h2>
+    <div style="background:var(--card);padding:12px;border-radius:10px;">
+      <iframe src="mini-game-bounce.html" style="width:100%;height:360px;border-radius:8px;border:0"></iframe>
+    </div>
+
+    <!-- Additional pages -->
+    <div style="margin-top:28px;background:var(--card);padding:14px;border-radius:10px">
+      <h3 style="margin:0 0 6px">Developer Tools</h3>
+      <p style="margin:0 0 8px;color:#ccc">Files included: <code>manifest.json</code>, <code>service-worker.js</code>, game pages and images folder.</p>
+      <a class="download-btn" href="#" onclick="alert('To publish: upload all files to GitHub Pages or any static host.')">How to publish</a>
+    </div>
+
+  </div>
+
+  <!-- Modal -->
+  <div id="gameModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);align-items:center;justify-content:center">
+    <div style="background:#151515;padding:18px;border-radius:12px;max-width:420px;margin:auto;text-align:center">
+      <h2 id="modalTitle" style="margin:0 0 8px"></h2>
+      <p id="modalDesc" style="color:#ccc"></p>
+      <div style="margin-top:12px"><button onclick="closeModal()" style="padding:8px 14px;background:var(--accent);border:none;color:#fff;border-radius:8px">Close</button></div>
+    </div>
+  </div>
+
+  <script>
+    function searchGames(){const q=document.getElementById('searchInput').value.toLowerCase();document.querySelectorAll('.game-card').forEach(c=>{c.style.display=c.querySelector('h3').textContent.toLowerCase().includes(q)?'block':'none'})}
+    function openGame(t,d){document.getElementById('modalTitle').textContent=t;document.getElementById('modalDesc').textContent=d;document.getElementById('gameModal').style.display='flex'}
+    function closeModal(){document.getElementById('gameModal').style.display='none'}
+
+    // PWA install prompt
+    let deferredPrompt;const installBtn=document.getElementById('installBtn');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+  </script>
+
+  <footer>
+    <p>© Owen Game Hub — Built with ❤️</p>
+  </footer>
+</body>
+</html>
+```
+<p>© copyright preserved 2025</p>
+    
+
+```html
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bounce Ball — Mini Game</title>
+<style>body{margin:0;background:#111;color:#fff;font-family:Arial}canvas{display:block;margin:0 auto;background:#222;border-radius:8px}</style>
+</head>
+<body>
+<canvas id="c" width="600" height="360"></canvas>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');let x=300,y=180,dx=3,dy=3,r=12,score=0;let paddleW=100,paddleX=250;function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#ffce00';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#0af';ctx.fillRect(paddleX,c.height-20,paddleW,12);ctx.fillStyle='#fff';ctx.fillText('Score: '+score,10,20);
+ x+=dx;y+=dy; if(x+r>c.width||x-r<0)dx=-dx; if(y-r<0)dy=-dy; if(y+r>c.height-20&&x>paddleX&&x<paddleX+paddleW){dy=-dy;score++;}
+ if(y>c.height){score=0; x=300;y=180;}
+ requestAnimationFrame(draw);}draw();window.addEventListener('mousemove',e=>{const rect=c.getBoundingClientRect();paddleX=Math.max(0,Math.min(c.width-paddleW,(e.clientX-rect.left)-paddleW/2));});</script>
+</body>
+</html>
+```
+
+Example (space runner):
+
+```html
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Runner</title></head><body style="background:#121212;color:#fff;font-family:Arial;padding:18px"><h1>Space Runner</h1><p>Asteroid-dodging endless runner.</p><p><a href="downloads/space-runner.zip">Download (sample)</a></p></body></html>
+```
+
+
+
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <rect rx="28" width="200" height="200" fill="#1a73e8" />
+  <g fill="#fff" font-family="Arial" font-weight="700">
+    <text x="50%" y="54%" font-size="42" text-anchor="middle">OG</text>
+  </g>
+</svg>
+```
